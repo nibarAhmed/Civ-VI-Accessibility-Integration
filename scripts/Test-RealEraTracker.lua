@@ -182,13 +182,24 @@ local function control(label)
         DestroyAllChildren = function() end,
     }
 end
+local RET_CONTROLS = {
+    "BottomFilters", "CloseButton", "EraNameLabel",
+    "EraScore1Checkbox", "EraScore2Checkbox", "EraScore3Checkbox", "EraScore4Checkbox",
+    "HideNotActiveCheckbox", "HideNotAvailableCheckbox",
+    "Main", "Scroll", "SearchEditBox", "ShowOnlyEarnedCheckbox", "Stack",
+    "TabAnim", "TabArrow", "TabContainer", "TajMahalImage",
+    "ThresholdsLabel", "TotalsLabel", "TurnsLabel",
+}
 Controls = {}
-local retXml = io.open("decompiled/mods/RealEraTracker/RealEraTracker.xml", "rb")
-if retXml then
-    local xml = retXml:read("a"); retXml:close()
-    for id in xml:gmatch('ID="([^"]+)"') do Controls[id] = control(id) end
+for _, id in ipairs(RET_CONTROLS) do Controls[id] = control(id) end
+if arg and arg[1] == "--without-vanilla" then
+    print("SKIP: control IDs not verified against RealEraTracker.xml (--without-vanilla); behavior checks still run")
 else
-    setmetatable(Controls, { __index = function(t, id) local c = control(id); rawset(t, id, c); return c end })
+    local xmlIds = {}
+    for id in read("decompiled/mods/RealEraTracker/RealEraTracker.xml"):gmatch('ID="([^"]+)"') do xmlIds[id] = true end
+    for _, id in ipairs(RET_CONTROLS) do
+        assert(xmlIds[id], "RET_CONTROLS ID missing from RealEraTracker.xml: " .. id)
+    end
 end
 Controls.SearchEditBox.text = "Search..."
 TruncateString = function(instance, _, value) instance:SetText(value); return false end

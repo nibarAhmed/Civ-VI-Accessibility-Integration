@@ -142,7 +142,7 @@ try {
                 Where-Object { [System.IO.File]::ReadAllText($_.FullName) -match 'CAI(Text|Control|Collection|GameState|ModSupport|ResearchChooser|ResearchTree|ResearchData|TradeData|TradeOrigin|TradeOverview|CapturedDropdown|Descriptors|Columns|PlotInteractions|WorldBuilderInput)\.|CAI:Get[A-Z]' } |
                 ForEach-Object { $_.FullName })
         }
-        if ($test -eq 'Test-RiverDownstream.lua' -and $WithoutVanillaRiverFixture) { $testArgs += '--without-vanilla' }
+        if (($test -eq 'Test-RiverDownstream.lua' -or $test -eq 'Test-RealEraTracker.lua') -and $WithoutVanillaRiverFixture) { $testArgs += '--without-vanilla' }
         if ($test -eq 'Test-SharedUtilities.lua') {
             $testArgs = @(Get-ChildItem -LiteralPath (Join-Path $sourceRoot 'UI/inGame') -Recurse -Filter '*.lua' |
                 Where-Object { [System.IO.File]::ReadAllText($_.FullName) -match 'include\("CAI(Control|Collection)"\)' } |
